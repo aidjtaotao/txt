@@ -1,0 +1,86 @@
+name: Build ImmortalWrt AX6000
+
+# 用法: 把这个文件放到你自己的 GitHub 仓库(公开仓库即可, 不需要 fork 上游 1.3GB 代码),
+# 然后 Actions -> Build ImmortalWrt AX6000 -> Run workflow。
+# 约 2~3 小时后在本次运行页面底部下载 Artifact。
+
+on:
+  workflow_dispatch:
+    inputs:
+      extra_packages:
+        description: "额外软件包(空格分隔), 留空则只使用 configs/packages.list"
+        required: false
+        default: ""
+      only_ax6000:
+        description: "只编 AX6000 两个变体(1=是, 0=连其它 4 个机型一起编)"
+        required: false
+        default: "1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ax6000-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: 编译 mediatek/filogic (MT7986)
+    runs-on: ubuntu-22.04
+    timeout-minutes: 350
+
+    env:
+      WORKDIR: build
+      JOBS: 4
+      VERBOSE: s
+      INSTALL_DEPS: "1"
+      ONLY_AX6000: ${{ github.event.inputs.only_ax6000 }}
+      EXTRA_PACKAGES: ${{ github.event.inputs.extra_packages }}
+
+    steps:
+      - name: 检出本仓库
+        uses: actions/checkout@v4
+
+      - name: 释放磁盘空间
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
+                      /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          sudo apt-get clean
+          df -h /
+          free -m
+
+      - name: 编译
+        run: |
+          chmod +x build-ax6000.sh
+          ./build-ax6000.sh
+
+      - name: 写入运行摘要
+        if: always()
+        run: |
+          {
+            echo "## 固件产物"
+            echo ""
+            echo '```'
+            ls -lh build/out 2>/dev/null || echo "(没有产物)"
+            echo ""
+            cat build/out/SHA256SUMS 2>/dev/null || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: 上传失败日志
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log-${{ github.run_number }}
+          path: build/build.log
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: 上传固件
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: immortalwrt-24.10-ax6000-${{ github.run_number }}
+          path: build/out/*
+          if-no-files-found: error
+          retention-days: 14

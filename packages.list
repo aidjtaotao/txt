@@ -1,0 +1,48 @@
+# 追加到作者 mt7986-ax6000 defconfig 之上的软件包
+# 一行一个包名, # 开头为注释。不存在的包会被 kconfig 静默忽略, 不会导致编译失败。
+# 想加/减包: 直接改这个文件; 或用 INTERACTIVE=1 打开 menuconfig。
+
+# ---------- LuCI 与中文界面 ----------
+luci
+luci-ssl
+luci-i18n-base-zh-cn
+luci-i18n-firewall-zh-cn
+luci-i18n-package-manager-zh-cn
+luci-i18n-opkg-zh-cn
+
+# ---------- LuCI 应用 ----------
+luci-app-ttyd
+luci-i18n-ttyd-zh-cn
+luci-app-upnp
+luci-i18n-upnp-zh-cn
+luci-app-ddns
+luci-i18n-ddns-zh-cn
+luci-app-sqm
+luci-i18n-sqm-zh-cn
+luci-app-wol
+luci-app-commands
+luci-app-nlbwmon
+nlbwmon
+
+# ---------- USB / 存储 ----------
+kmod-usb3
+kmod-usb-storage
+kmod-usb-storage-uas
+kmod-fs-ext4
+kmod-fs-vfat
+kmod-fs-ntfs3
+kmod-nls-utf8
+block-mount
+e2fsprogs
+fdisk
+automount
+
+# ---------- 常用命令行 ----------
+bash
+curl
+wget-ssl
+tmux
+mtr
+iperf3
+htop
+nano
